@@ -1,48 +1,61 @@
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-    <meta charset="utf-8">
-    <title>Daftar Buku</title>
+    <title>Data Buku</title>
 </head>
 <body>
 
-    <h1>Daftar Buku</h1>
-    <p>Praktikum Pemrograman Web</p>
+    <h2>Daftar Buku</h2>
 
-    <form method="GET" action="{{ url('/buku') }}">
-        <p>
-            Cari judul
-            <input type="text" name="cari" value="{{ $cari }}">
+    @if(session('success'))
+        <p style="color: green;">
+            {{ session('success') }}
         </p>
+    @endif
 
-        <p>
-            <button type="submit">Cari</button>
-        </p>
-    </form>
+    <a href="{{ route('buku.create') }}">+ Tambah Buku</a>
 
-    <table border="1">
+    <br><br>
+
+    <table border="1" cellpadding="10" cellspacing="0">
         <tr>
-            <th>Kode</th>
-            <th>Judul</th>
-            <th>Detail</th>
+            <th>No</th>
+            <th>Kode Buku</th>
+            <th>Judul Buku</th>
+            <th>Kategori</th>
+            <th>Aksi</th>
         </tr>
 
-        @foreach ($buku as $item)
+        @forelse($bukus as $buku)
             <tr>
-                <td>{{ $item['kode'] }}</td>
-                <td>{{ $item['judul'] }}</td>
+                <td>{{ $loop->iteration }}</td>
+                <td>{{ $buku->kode }}</td>
+                <td>{{ $buku->judul }}</td>
+                <td>{{ $buku->kategori->nama }}</td>
                 <td>
-                    <a href="{{ url('/buku/'.$item['kode']) }}">
-                        Lihat
+                    <a href="{{ route('buku.edit', $buku->id) }}">
+                        Edit
                     </a>
+
+                    <form action="{{ route('buku.destroy', $buku->id) }}"
+                          method="POST"
+                          style="display:inline;">
+                        @csrf
+                        @method('DELETE')
+
+                        <button type="submit"
+                            onclick="return confirm('Yakin ingin menghapus data ini?')">
+                            Hapus
+                        </button>
+                    </form>
                 </td>
             </tr>
-        @endforeach
+        @empty
+            <tr>
+                <td colspan="5">Belum ada data buku.</td>
+            </tr>
+        @endforelse
     </table>
-
-    @if (count($buku) === 0)
-        <p>Data buku tidak ditemukan.</p>
-    @endif
 
 </body>
 </html>
